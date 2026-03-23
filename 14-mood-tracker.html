@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mood Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#fff9f0;min-height:100vh;font-family:'Nunito',sans-serif;padding:24px;display:flex;flex-direction:column;align-items:center}
+  .container{width:min(520px,100%)}
+  .header{text-align:center;margin-bottom:32px}
+  h1{font-family:'Gochi Hand',cursive;font-size:2.5rem;color:#2d1b69;margin-bottom:6px}
+  .date-display{font-size:.85rem;color:#9b8cb8;font-weight:600}
+  .mood-section{background:#fff;border-radius:24px;padding:28px;margin-bottom:16px;box-shadow:0 4px 20px rgba(45,27,105,.06)}
+  .section-title{font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:#c4b8d8;font-weight:700;margin-bottom:16px}
+  .moods{display:flex;justify-content:space-between;gap:8px}
+  .mood-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:2px solid #f0eaf8;border-radius:16px;padding:14px 6px;cursor:pointer;transition:.2s;font-family:'Nunito',sans-serif}
+  .mood-btn:hover{border-color:#c4b8d8;transform:translateY(-3px)}
+  .mood-btn.active{border-color:var(--mood-color);background:color-mix(in srgb, var(--mood-color) 10%, white)}
+  .mood-emoji{font-size:2rem}
+  .mood-label{font-size:.68rem;font-weight:700;color:#9b8cb8;text-transform:uppercase;letter-spacing:.5px}
+  .note-area{background:#fff;border-radius:24px;padding:24px;margin-bottom:16px;box-shadow:0 4px 20px rgba(45,27,105,.06)}
+  textarea{width:100%;border:1.5px solid #f0eaf8;border-radius:14px;padding:14px 18px;font-family:'Nunito',sans-serif;font-size:.95rem;color:#2d1b69;outline:none;resize:none;height:90px;line-height:1.6;transition:.2s}
+  textarea:focus{border-color:#c4b8d8}
+  textarea::placeholder{color:#d4c8e8}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .tag-btn{background:#f0eaf8;border:none;border-radius:100px;padding:6px 14px;font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:600;color:#9b8cb8;cursor:pointer;transition:.2s}
+  .tag-btn.active{background:#8b5cf6;color:#fff}
+  .save-btn{width:100%;background:linear-gradient(135deg,#8b5cf6,#ec4899);border:none;border-radius:16px;padding:16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;color:#fff;cursor:pointer;transition:.2s;margin-bottom:20px;letter-spacing:.5px}
+  .save-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(139,92,246,.35)}
+  .history{background:#fff;border-radius:24px;padding:24px;box-shadow:0 4px 20px rgba(45,27,105,.06)}
+  .history-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px dashed #f0eaf8}
+  .history-item:last-child{border:none}
+  .hist-emoji{font-size:2rem}
+  .hist-info{flex:1}
+  .hist-date{font-size:.72rem;color:#c4b8d8;font-weight:600}
+  .hist-note{font-size:.85rem;color:#5a4a6a;margin-top:2px}
+  .hist-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .hist-tag{background:#f0eaf8;border-radius:100px;padding:2px 10px;font-size:.68rem;font-weight:700;color:#9b8cb8}
+  .empty{text-align:center;color:#d4c8e8;font-style:italic;padding:20px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>How do you feel? 🌸</h1>
+    <div class="date-display" id="dateDisplay"></div>
+  </div>
+  <div class="mood-section">
+    <div class="section-title">Today's Mood</div>
+    <div class="moods">
+      <button class="mood-btn" onclick="selectMood('😄','Amazing','#4ade80')" id="m1" style="--mood-color:#4ade80"><span class="mood-emoji">😄</span><span class="mood-label">Amazing</span></button>
+      <button class="mood-btn" onclick="selectMood('🙂','Good','#60a5fa')" id="m2" style="--mood-color:#60a5fa"><span class="mood-emoji">🙂</span><span class="mood-label">Good</span></button>
+      <button class="mood-btn" onclick="selectMood('😐','Meh','#fbbf24')" id="m3" style="--mood-color:#fbbf24"><span class="mood-emoji">😐</span><span class="mood-label">Meh</span></button>
+      <button class="mood-btn" onclick="selectMood('😔','Down','#f87171')" id="m4" style="--mood-color:#f87171"><span class="mood-emoji">😔</span><span class="mood-label">Down</span></button>
+      <button class="mood-btn" onclick="selectMood('😤','Stressed','#e879f9')" id="m5" style="--mood-color:#e879f9"><span class="mood-emoji">😤</span><span class="mood-label">Stress</span></button>
+    </div>
+  </div>
+  <div class="note-area">
+    <div class="section-title">Notes & Activities</div>
+    <textarea id="noteInput" placeholder="What's on your mind today?"></textarea>
+    <div class="tags" id="tagArea">
+      <button class="tag-btn" onclick="toggleTag('Work')">💼 Work</button>
+      <button class="tag-btn" onclick="toggleTag('Exercise')">🏃 Exercise</button>
+      <button class="tag-btn" onclick="toggleTag('Social')">👥 Social</button>
+      <button class="tag-btn" onclick="toggleTag('Sleep')">😴 Sleep</button>
+      <button class="tag-btn" onclick="toggleTag('Food')">🥗 Food</button>
+      <button class="tag-btn" onclick="toggleTag('Creative')">🎨 Creative</button>
+    </div>
+  </div>
+  <button class="save-btn" onclick="saveEntry()">✨ Save Today's Entry</button>
+  <div class="history">
+    <div class="section-title">Recent Entries</div>
+    <div id="historyList"><div class="empty">No entries yet — start tracking! 🌱</div></div>
+  </div>
+</div>
+<script>
+let selectedMood=null,activeTags=new Set(),entries=[];
+document.getElementById('dateDisplay').textContent=new Date().toLocaleDateString('en',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+function selectMood(e,l,c){
+  selectedMood={emoji:e,label:l,color:c};
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+function toggleTag(t){
+  const btn=event.currentTarget;
+  if(activeTags.has(t)){activeTags.delete(t);btn.classList.remove('active')}
+  else{activeTags.add(t);btn.classList.add('active')}
+}
+function saveEntry(){
+  if(!selectedMood){alert('Please select a mood first 😊');return}
+  entries.unshift({mood:selectedMood,note:document.getElementById('noteInput').value.trim(),tags:[...activeTags],date:new Date()});
+  selectedMood=null;activeTags=new Set();
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tag-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('noteInput').value='';
+  renderHistory();
+}
+function renderHistory(){
+  if(!entries.length){document.getElementById('historyList').innerHTML='<div class="empty">No entries yet — start tracking! 🌱</div>';return}
+  document.getElementById('historyList').innerHTML=entries.slice(0,7).map(e=>`<div class="history-item"><div class="hist-emoji">${e.mood.emoji}</div><div class="hist-info"><div class="hist-date">${e.date.toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric'})} · <span style="color:${e.mood.color}">${e.mood.label}</span></div>${e.note?`<div class="hist-note">${e.note}</div>`:''}${e.tags.length?`<div class="hist-tags">${e.tags.map(t=>`<span class="hist-tag">${t}</span>`).join('')}</div>`:''}</div></div>`).join('');
+}
+renderHistory();
+</script>
+</body>
+</html>
